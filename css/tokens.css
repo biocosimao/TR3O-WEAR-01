@@ -1,0 +1,96 @@
+/* =====================================================================
+   TR3Ø WEAR — design tokens (única fonte de cores, tamanhos e movimento)
+   Os breakpoints não podem ser variáveis em @media, por isso ficam aqui
+   documentados e espelhados em js/animacoes.js:
+     telemóvel  ≤ 480px | tablet pequeno ≤ 860px | tablet ≤ 1024px | desktop > 1024px
+   ===================================================================== */
+:root{
+    /* Cores da marca */
+    --preto: #11100f;
+    --cobre: #b98a62;
+    --castanho: #94633f;
+    --castanho-escuro: #794c2d;
+    --creme: #f7f2eb;
+    --creme2: #f4eee5;
+    --bege: #ebe0d1;
+    --cartao: #fffaf4;
+    --branco: #fff;
+    --cinza: #7a6a5c;
+    --linha: #e3d8c8;
+    --borda-escura: #2a2622;
+    --texto-claro: #d9cfc2;
+
+    /* Cores com função */
+    --cor-sucesso: #2f7d4f;
+    --cor-erro: #b3261e;
+
+    /* Tema sazonal (muda sozinho por mês, ver js/sazonal.js) */
+    --sazonal: var(--cobre);
+    --sazonal-2: var(--castanho);
+
+    /* Espaçamento */
+    --s-1: 4px;
+    --s-2: 8px;
+    --s-3: 12px;
+    --s-4: 16px;
+    --s-5: 24px;
+    --s-6: 32px;
+    --s-7: 48px;
+    --s-8: 64px;
+    --gutter: clamp(16px, 4vw, 32px);
+    --secao-y: clamp(36px, 6vw, 64px);
+    --wrap-max: 1180px;
+
+    /* Tipografia fluida */
+    --fonte: "Helvetica Neue", Arial, system-ui, sans-serif;
+    --t-xs: clamp(.72rem, .7rem + .1vw, .78rem);
+    --t-sm: clamp(.82rem, .8rem + .12vw, .9rem);
+    --t-base: clamp(.95rem, .92rem + .18vw, 1.02rem);
+    --t-lg: clamp(1.1rem, 1rem + .4vw, 1.3rem);
+    --t-xl: clamp(1.3rem, 1.1rem + .9vw, 1.8rem);
+    --t-2xl: clamp(1.7rem, 1.2rem + 2vw, 2.6rem);
+    --t-display: clamp(2.4rem, 1.4rem + 5vw, 4.4rem);
+
+    /* Raios e sombras */
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 16px;
+    --r-pill: 999px;
+    --sombra-1: 0 10px 40px rgba(0, 0, 0, .06);
+    --sombra-2: 0 16px 44px rgba(0, 0, 0, .12);
+    --sombra-3: 0 12px 40px rgba(0, 0, 0, .35);
+
+    /* Camadas */
+    --z-snow: 15;
+    --z-header: 20;
+    --z-progresso: 30;
+    --z-aviso: 40;
+    --z-loader: 9999;
+
+    /* Movimento (JS lê estes valores, por isso os ecrãs pequenos ficam mais rápidos) */
+    --dur-1: .15s;
+    --dur-2: .35s;
+    --dur-3: .7s;
+    --dur-4: 1.1s;
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+}
+
+@media (max-width: 860px){
+    :root{
+        --dur-2: .28s;
+        --dur-3: .5s;
+        --dur-4: .8s;
+    }
+}
+
+/* Temas por mês */
+:root[data-tema="natal"]{
+    --sazonal: #c8372d;
+    --sazonal-2: #2f7d4f;
+}
+
+:root[data-tema="anonovo"]{
+    --sazonal: #e0b979;
+    --sazonal-2: var(--cobre);
+}
