@@ -44,8 +44,8 @@
     const faixa = document.querySelector(".topbar span:nth-child(2)");
     if(faixa){
         const b = document.createElement("b");
-        b.textContent = "Leva 2 por 18.500 Kz";
-        faixa.textContent = (tema === "natal" ? "Feliz Natal! " : "Feliz " + ano + "! ");
+        b.textContent = "leva 2 por 18.500 Kz";
+        faixa.textContent = (tema === "natal" ? "Feliz Natal! " : "Feliz " + ano + "! ") + "Menino da Rosa: ";
         faixa.appendChild(b);
     }
 

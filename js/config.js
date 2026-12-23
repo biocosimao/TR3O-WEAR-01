@@ -2,9 +2,15 @@
 const WHATSAPP_NUMBER = "244946736910";
 
 /* Preços (Kz) */
-const PRECO = 9900;                 /* preço por t-shirt */
+const PRECO = 9900;                 /* preço de t-shirt quando o modelo não está em PRECOS_MODELO */
+
+/* Preço de cada modelo de t-shirt (Kz) */
+const PRECOS_MODELO = {
+    "Logo TR3Ø WEAR": 9000,
+    "Menino da Rosa": 9900
+};
 const PRECO_ANTIGO = 11000;         /* preço anterior (mostrado riscado) */
-const PRECO_PAR = 18500;            /* promoção: leva 2 por este valor */
+const PRECO_PAR = 18500;            /* promoção: leva 2 por este valor (só se for mais barato que 2 peças ao preço normal) */
 const ENTREGA_GRATIS_ACIMA = 20000; /* entrega grátis em pedidos acima deste valor */
 
 /* Taxas de entrega por bairro (Luanda) */
@@ -40,16 +46,22 @@ const CASACOS = [
     {
         nome: "Hoodie Menino da Rosa",
         descricao: "Logo no peito e estampa grande nas costas",
-        preco: 0, /* <-- escreve aqui o preço, por exemplo 25000 */
+        preco: 9000,
         cores: ["Preto", "Branco"],
-        imagens: ["casaco-rosa-grupo", "casaco-rosa-homem", "casaco-rosa-mulher"],
+        imagens: ["casaco-rosa-grupo", "casaco-rosa-homem", "casaco-rosa-mulher", "casaco-duo"],
         selo: "Novo"
     },
     {
-        nome: "Hoodie TR3Ø Gótico",
-        descricao: "Letras góticas no peito e mão TR3Ø nas costas",
-        preco: 0, /* <-- escreve aqui o preço */
-        cores: ["Preto", "Branco"],
-        imagens: ["casaco-gotico-grupo"]
+        nome: "Hoodie Logo Simples",
+        descricao: "Logo TR3Ø WEAR em círculo no peito e mão nas costas",
+        preco: 9000,
+        cores: ["Rosa"],
+        imagens: ["casaco-logo-rosa-frente", "casaco-duo"],
+        selo: "Novo"
     }
+    /* Hoodie gótico (letras góticas no peito, mão nas costas): quando tiveres a foto,
+       junta-a em img/ e acrescenta aqui um bloco igual aos de cima. */
 ];
+
+/* Loader (ecrã de carregamento): tempo mínimo em milissegundos. A barra vai de 0% a 100% neste tempo. */
+const LOADER_MS = 3500;

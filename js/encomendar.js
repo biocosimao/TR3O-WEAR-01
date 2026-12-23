@@ -125,8 +125,9 @@ function calcula(){
     const q = qtdAtual();
     const prod = produtoAtual();
     const semPreco = !!prod && !(Number(prod.preco) > 0);
-    const unit = prod ? (semPreco ? 0 : Number(prod.preco)) : PRECO;
-    const pares = prod ? 0 : Math.floor(q / 2); /* a promoção "leva 2" é só das t-shirts */
+    const unit = prod ? (semPreco ? 0 : Number(prod.preco)) : (PRECOS_MODELO[$("modelo").value] || PRECO);
+    const promoVale = !prod && unit * 2 > PRECO_PAR; /* a promoção "leva 2" só entra quando poupa dinheiro */
+    const pares = promoVale ? Math.floor(q / 2) : 0;
     const cheio = q * unit;
     const pecas = pares * PRECO_PAR + (q - pares * 2) * unit;
     const desconto = cheio - pecas;
@@ -138,7 +139,7 @@ function calcula(){
     if(luanda && bairro) taxa = gratis ? 0 : bairro.taxa;
 
     const total = pecas + (taxa || 0);
-    return { q, unit, prod, semPreco, pares, cheio, pecas, desconto, luanda, bairro, gratis, taxa, total };
+    return { q, unit, prod, semPreco, promoVale, pares, cheio, pecas, desconto, luanda, bairro, gratis, taxa, total };
 }
 
 function atualizaTotal(){
@@ -173,8 +174,8 @@ function atualizaTotal(){
         : "Faltam " + kz(falta) + " para entrega grátis.";
 
     /* Dica da promoção */
-    const prox = PRECO_PAR - PRECO;
-    $("dicaPromo").hidden = !!c.prod;
+    const prox = PRECO_PAR - c.unit;
+    $("dicaPromo").hidden = !c.promoVale;
     $("dicaPromo").textContent = c.q % 2 === 1
         ? "Leva mais 1 e essa peça sai por " + kz(prox) + " (leva 2 por " + kz(PRECO_PAR) + ")."
         : "Promoção aplicada: leva 2 por " + kz(PRECO_PAR) + ".";

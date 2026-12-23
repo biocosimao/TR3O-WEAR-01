@@ -38,9 +38,27 @@ const reduzMovimento = window.matchMedia && matchMedia("(prefers-reduced-motion:
         loader.classList.add("done");
         setTimeout(() => loader.remove(), 700);
     };
-    const quandoPronto = () => setTimeout(esconde, Math.max(0, 1500 - performance.now()));
-    if(document.readyState === "complete") quandoPronto();
-    else window.addEventListener("load", quandoPronto);
+
+    /* Barra de progresso: sobe de 0% a 100% durante LOADER_MS; fica em 99% se a página ainda não carregou */
+    const DUR = reduzMovimento ? 600 : (typeof LOADER_MS !== "undefined" && Number(LOADER_MS) > 0 ? Number(LOADER_MS) : 1800);
+    const barra = $("loaderBarra");
+    const pct = $("loaderPct");
+    const inicio = performance.now();
+    let carregada = document.readyState === "complete";
+    const pinta = v => {
+        if(barra) barra.style.transform = "scaleX(" + (v / 100) + ")";
+        if(pct) pct.textContent = Math.round(v) + "%";
+    };
+    const passo = () => {
+        if(feito) return;
+        let v = Math.min(100, (performance.now() - inicio) / DUR * 100);
+        if(!carregada) v = Math.min(v, 99);
+        pinta(v);
+        if(v >= 100){ esconde(); return; }
+        requestAnimationFrame(passo);
+    };
+    if(!carregada) window.addEventListener("load", () => { carregada = true; });
+    requestAnimationFrame(passo);
     window.addEventListener("pageshow", e => { if(e.persisted) esconde(); });
     setTimeout(esconde, 6000);
 })();
