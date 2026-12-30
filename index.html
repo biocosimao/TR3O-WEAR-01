@@ -103,6 +103,15 @@
     </div>
     </div></section>
 
+    <section id="fatos" class="casacos"><div class="wrap">
+    <div class="head"><h2>Fato completo</h2><a href="encomendar.html">Encomendar <i class="bi bi-arrow-right"></i></a></div>
+    <div class="grid" id="listaFatos"></div>
+    <div class="breve" id="fatosBreve" hidden>
+    <div><span class="tag">Novo</span><h3>Fatos completos em breve</h3><p>Fala connosco no WhatsApp e avisamos-te assim que chegarem.</p></div>
+    <a class="btn btn-buy" data-wa href="#" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp ic" aria-hidden="true"></i><span class="lb">Quero ser avisado</span></a>
+    </div>
+    </div></section>
+
     <section id="shooting" class="shooting"><div class="wrap">
     <div class="sh-img">
     <picture><source type="image/avif" srcset="img/opt/modelo-480.avif 480w, img/opt/modelo-900.avif 900w" sizes="(max-width: 860px) 100vw, 560px"><source type="image/webp" srcset="img/opt/modelo-480.webp 480w, img/opt/modelo-900.webp 900w" sizes="(max-width: 860px) 100vw, 560px"><img src="img/modelo.jpg" width="900" height="1125" loading="lazy" decoding="async" alt="Shooting Daddy Jovem — modelo com t-shirt TR3Ø WEAR" style="background:#ebe0d1 url(data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAwBQCdASoYAB4APt1grE8opSQiKAqpEBuJZQDKtDTve884JpHoMWQArRtac/gtMlbqAAD+imkdCIErA9UPKTqqOGUEXHy5Mup5jt74b+a3cX4d42IBo5oSLvmAZyk9AaZqAtwcjuU/6P3tzuHI6s5i8RsXu5qfJItaPrJVmsq3/b0wxBSUXpSvfgv5OEgAAAA=) center/cover no-repeat"></picture>
@@ -151,15 +160,14 @@
     <div class="caixa" id="entrega">
     <h3><i class="bi bi-truck"></i> Entrega por bairro</h3>
     <div class="chamar" id="blocoBairro">
-    <p class="nota-caixa" style="margin:0 0 10px"><b>Toca no teu bairro</b> e vê quanto custa a entrega.</p>
+    <p class="nota-caixa" style="margin:0 0 10px"><b>Procura ou toca no teu bairro</b> e vê quanto custa a entrega.</p>
     <div class="chips" id="bairroChips" role="group" aria-label="Escolhe o teu bairro"></div>
     </div>
     <div class="rota" id="rota" hidden aria-live="polite">
-    <div class="rota-cab"><span>Entrega para</span><b id="rotaPara"></b></div>
+    <div class="rota-cab"><span>Entrega para</span><b id="rotaPara"></b><span class="rota-zona" id="rotaZona"></span></div>
     <div class="rota-via" aria-hidden="true">
     <span class="rota-ponto"><i class="bi bi-shop"></i></span>
-    <div class="rota-pista"><i class="rota-linha"></i><i class="bi bi-truck rota-camiao"></i></div>
-    <span class="rota-ponto rota-fim"><em class="rota-onda"></em><i class="bi bi-pin rota-pin"></i></span>
+    <div class="rota-pista"><i class="rota-linha"></i><i class="bi bi-truck rota-camiao"></i><span class="rota-ponto rota-fim"><em class="rota-onda"></em><i class="bi bi-pin rota-pin"></i></span></div>
     </div>
     <div class="rota-info"><span class="rota-prazo">Chega em 24–48h</span><b class="rota-taxa" id="rotaTaxa"></b></div>
     </div>
