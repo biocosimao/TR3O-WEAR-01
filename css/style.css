@@ -2484,3 +2484,172 @@ img{ max-width: 100%; }
     color: var(--castanho-escuro);
     font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Rota que se adapta à taxa (o camião percorre mais ou menos pista) ---------- */
+.rota-pista{
+    position: relative;
+    flex: 1;
+    height: 40px;
+    margin-right: 22px;
+}
+
+.rota-linha{
+    position: absolute;
+    left: 0;
+    right: auto;
+    top: 50%;
+    width: var(--alcance, 100%);
+    border-top: 3px dashed var(--cobre);
+    transform-origin: 0 50%;
+}
+
+.rota-camiao{
+    position: absolute;
+    left: var(--alcance, 100%);
+    top: 50%;
+    margin-top: -15px;
+    margin-left: -56px;
+    transform: none;
+}
+
+.rota-fim{
+    position: absolute;
+    left: var(--alcance, 100%);
+    top: 50%;
+    margin: -20px 0 0 -20px;
+}
+
+.rota-cab{ flex-wrap: wrap; }
+
+.rota-zona{
+    margin-left: auto;
+    padding: 2px 10px;
+    border: 1px solid var(--cobre);
+    border-radius: var(--r-pill);
+    color: var(--cobre);
+    font-size: var(--t-xs);
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.rota-zona:empty{ display: none; }
+
+/* ---------- Seletor de bairros: pesquisa + 4 zonas ---------- */
+.chips.picker{ display: block; }
+
+.busca-bairro{
+    width: 100%;
+    min-height: 46px;
+    margin-bottom: var(--s-3);
+    padding: 10px 14px;
+    border: 2px solid var(--linha);
+    border-radius: var(--r-md);
+    background: #fff;
+    font: inherit;
+    color: var(--preto);
+}
+
+.busca-bairro:focus{ border-color: var(--castanho); outline: none; }
+
+.zonas{
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: var(--s-3);
+    transition: opacity var(--dur-2);
+}
+
+.zonas.em-busca{ opacity: .4; }
+
+.zona-aba{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-height: 52px;
+    padding: 6px;
+    font: inherit;
+    font-weight: 800;
+    font-size: var(--t-xs);
+    line-height: 1.15;
+    text-align: center;
+    color: var(--preto);
+    background: #fff;
+    border: 2px solid var(--linha);
+    border-radius: var(--r-md);
+    cursor: pointer;
+    transition: background var(--dur-2), color var(--dur-2), border-color var(--dur-2);
+}
+
+.zona-aba small{
+    font-weight: 700;
+    font-size: .68rem;
+    color: var(--castanho);
+}
+
+.zona-aba:hover{ border-color: var(--cobre); }
+
+.zona-aba[aria-pressed="true"]{
+    background: var(--preto);
+    border-color: var(--preto);
+    color: #fff;
+}
+
+.zona-aba[aria-pressed="true"] small{ color: var(--cobre); }
+
+.zona-chips{
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+}
+
+.zona-chips .chip{ max-width: 100%; }
+
+.sem-bairro{
+    margin-top: var(--s-2);
+    font-size: var(--t-sm);
+    color: var(--cinza);
+}
+
+.zona-outro{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+    padding-top: var(--s-3);
+    border-top: 1px dashed var(--linha);
+}
+
+.zona-outro > span{
+    font-size: var(--t-sm);
+    color: var(--cinza);
+}
+
+/* ---------- Fato completo: fotos em formato retrato ---------- */
+.card .im.retrato{ aspect-ratio: 4/5; }
+
+.slides img.alta{
+    object-fit: contain;
+    background: var(--preto);
+}
+
+#fatos .grid{
+    grid-template-columns: minmax(0, 520px);
+}
+
+@media (max-width: 860px){
+    #fatos .grid{ grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px){
+    .zonas{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Menu compacto em tablets: cabe sempre, mesmo com o botão dos efeitos de época */
+@media (min-width: 861px) and (max-width: 1100px){
+    nav{ gap: 12px; font-size: 11.5px; letter-spacing: 0; }
+    header .logo{ flex: none; }
+}
