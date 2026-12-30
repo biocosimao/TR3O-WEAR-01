@@ -15,11 +15,32 @@ const ENTREGA_GRATIS_ACIMA = 20000; /* entrega grátis em pedidos acima deste va
 
 /* Taxas de entrega por bairro (Luanda) */
 const BAIRROS = [
-    { nome: "Cuca", taxa: 500 },
-    { nome: "São Paulo", taxa: 700 },
-    { nome: "Congolenses", taxa: 500 },
-    { nome: "Calemba 2", taxa: 800 },
-    { nome: "Kimbango", taxa: 600 }
+    { nome: "Cuca", taxa: 600 },
+    { nome: "Hoji Ya Henda", taxa: 600 },
+    { nome: "São Paulo", taxa: 800 },
+    { nome: "Vila Alice", taxa: 1000 },
+    { nome: "1º de Maio", taxa: 1500 },
+    { nome: "Marçal", taxa: 1500 },
+    { nome: "Congolenses", taxa: 1500 },
+    { nome: "Zé Pirão", taxa: 1500 },
+    { nome: "Sanatório", taxa: 1800 },
+    { nome: "Simão Toco", taxa: 1800 },
+    { nome: "Palanca", taxa: 1800 },
+    { nome: "Shoprite (Palanca)", taxa: 1800 },
+    { nome: "Kimbango", taxa: 1800 },
+    { nome: "Calemba 2", taxa: 2000 },
+    { nome: "Golfo 2", taxa: 2000 },
+    { nome: "Avô Kumbi", taxa: 2000 },
+    { nome: "Mutamba", taxa: 2000 },
+    { nome: "Gamek", taxa: 2200 },
+    { nome: "Mártires", taxa: 2500 },
+    { nome: "Bairro Popular", taxa: 2500 },
+    { nome: "Camama", taxa: 3000 },
+    { nome: "Zango / Zango 0 / Cidade da China", taxa: 3000 },
+    { nome: "Sequele", taxa: 3500 },
+    { nome: "Aeroporto", taxa: 3500 },
+    { nome: "Benfica", taxa: 4500 },
+    { nome: "Kilamba", taxa: 5500 }
 ];
 
 /* Pagamento manual (ainda sem gateway): transferência IBAN ou Multicaixa Express.
@@ -46,7 +67,7 @@ const CASACOS = [
     {
         nome: "Hoodie Menino da Rosa",
         descricao: "Logo no peito e estampa grande nas costas",
-        preco: 9000,
+        preco: 11000,
         cores: ["Preto", "Branco"],
         imagens: ["casaco-rosa-grupo", "casaco-rosa-homem", "casaco-rosa-mulher", "casaco-duo"],
         selo: "Novo"
@@ -54,13 +75,27 @@ const CASACOS = [
     {
         nome: "Hoodie Logo Simples",
         descricao: "Logo TR3Ø WEAR em círculo no peito e mão nas costas",
-        preco: 9000,
+        preco: 11000,
         cores: ["Rosa"],
         imagens: ["casaco-logo-rosa-frente", "casaco-duo"],
         selo: "Novo"
     }
     /* Hoodie gótico (letras góticas no peito, mão nas costas): quando tiveres a foto,
        junta-a em img/ e acrescenta aqui um bloco igual aos de cima. */
+];
+
+/* Fatos completos (hoodie + calças) — mesmo formato dos casacos.
+   "formato: retrato" mostra as fotos mais altas. */
+const FATOS = [
+    {
+        nome: "Fato completo TR3Ø WEAR",
+        descricao: "Hoodie e calças pretas com o logo TR3Ø WEAR",
+        preco: 15500,
+        cores: ["Preto"],
+        imagens: ["fato-frente", "fato-capuz", "fato-colagem"],
+        formato: "retrato",
+        selo: "Novo"
+    }
 ];
 
 /* Loader (ecrã de carregamento): tempo mínimo em milissegundos. A barra vai de 0% a 100% neste tempo. */

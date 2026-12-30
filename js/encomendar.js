@@ -1,5 +1,7 @@
 const CASACOS_OK = (typeof CASACOS !== "undefined" ? CASACOS : []).filter(c => c && c.nome);
-const MODELOS = ["Logo TR3Ø WEAR", "Menino da Rosa"].concat(CASACOS_OK.map(c => c.nome));
+const FATOS_OK = (typeof FATOS !== "undefined" ? FATOS : []).filter(c => c && c.nome);
+const EXTRAS_OK = CASACOS_OK.concat(FATOS_OK);
+const MODELOS = ["Logo TR3Ø WEAR", "Menino da Rosa"].concat(EXTRAS_OK.map(c => c.nome));
 const CORES_PADRAO = ["Branca", "Preta", "Castanha", "Rosa meio bebé"];
 const TAMS_PADRAO = ["S", "M", "L", "XL", "XXL"];
 let CORES = CORES_PADRAO;
@@ -13,7 +15,7 @@ const limpa = (t, max) => t.replace(/[\u0000-\u001F\u007F*_~`]/g, " ").replace(/
 const qtdAtual = () => Math.min(20, Math.max(1, parseInt($("qtd").value) || 1));
 
 /* Bairros vêm do config.js (uma só fonte de verdade) */
-BAIRROS.forEach(b => {
+BAIRROS.slice().sort((x, y) => x.taxa - y.taxa || x.nome.localeCompare(y.nome, "pt")).forEach(b => {
     const o = document.createElement("option");
     o.value = b.nome;
     o.textContent = b.nome + " · " + kz(b.taxa);
@@ -24,19 +26,22 @@ oc.value = OUTRO_BAIRRO;
 oc.textContent = OUTRO_BAIRRO;
 $("bairro").appendChild(oc);
 
-/* Casacos: aparecem no seletor de modelo, com preço, cores e tamanhos próprios */
-if(CASACOS_OK.length){
+/* Casacos e fatos: aparecem no seletor de modelo, com preço, cores e tamanhos próprios */
+function grupoModelos(rotulo, lista){
+    if(!lista.length) return;
     const grupo = document.createElement("optgroup");
-    grupo.label = "Casacos";
-    CASACOS_OK.forEach(c => {
+    grupo.label = rotulo;
+    lista.forEach(c => {
         const o = document.createElement("option");
         o.textContent = c.nome;
         grupo.appendChild(o);
     });
     $("modelo").appendChild(grupo);
 }
+grupoModelos("Casacos", CASACOS_OK);
+grupoModelos("Fatos", FATOS_OK);
 
-const produtoAtual = () => CASACOS_OK.find(c => c.nome === $("modelo").value) || null;
+const produtoAtual = () => EXTRAS_OK.find(c => c.nome === $("modelo").value) || null;
 
 function enche(select, lista){
     const antes = select.value;
@@ -59,23 +64,9 @@ function aplicaProduto(){
     atualizaTotal();
 }
 
-/* Botões de bairro (ficam sincronizados com o <select> escondido) */
+/* Seletor de bairros (zonas + pesquisa), sincronizado com o <select> escondido */
 const chips = $("bairroChips");
-function criaChip(valor, nome, sub){
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "chip";
-    b.dataset.valor = valor;
-    b.setAttribute("aria-pressed", "false");
-    const t = document.createElement("span");
-    const s = document.createElement("small");
-    t.textContent = nome;
-    s.textContent = sub;
-    b.append(t, s);
-    chips.appendChild(b);
-}
-BAIRROS.forEach(b => criaChip(b.nome, b.nome, kz(b.taxa)));
-criaChip(OUTRO_BAIRRO, "Outro bairro", "a combinar");
+window.tr3oMontaBairros(chips, { outro: { valor: OUTRO_BAIRRO, nome: "Outro bairro", sub: "a combinar" } });
 
 chips.addEventListener("click", e => {
     const b = e.target.closest(".chip");
@@ -95,6 +86,7 @@ function atualizaRota(c){
     const nome = c.luanda ? $("bairro").value : "";
 
     chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.valor === nome)));
+    if(nome && chips.tr3oSelecionar) chips.tr3oSelecionar(nome);
     $("campoBairro").classList.toggle("escolhido", !!nome);
 
     if(!nome){
@@ -106,10 +98,12 @@ function atualizaRota(c){
     const era = rota.hidden ? "entrada" : "troca";
     rota.hidden = false;
     $("rotaPara").textContent = nome === OUTRO_BAIRRO ? "o teu bairro" : nome;
+    $("rotaZona").textContent = window.tr3oZonaNome(c.bairro ? c.bairro.taxa : null);
+    rota.querySelector(".rota-pista").style.setProperty("--alcance", window.tr3oAlcance(c.bairro ? c.bairro.taxa : null) + "%");
     $("rotaTaxa").textContent = c.taxa === null ? "A combinar" : (c.taxa === 0 ? "Grátis" : kz(c.taxa));
     $("rotaTaxa").classList.toggle("gratis", c.taxa === 0);
 
-    const estado = { evento: era, taxa: c.taxa, gratis: c.taxa === 0 };
+    const estado = { evento: era, taxa: c.taxa, gratis: c.taxa === 0, real: c.bairro ? c.bairro.taxa : null };
     if(nome !== rotaAnterior.bairro){
         if(window.tr3oRotaAnima) window.tr3oRotaAnima(estado);
         if(window.tr3oDestaque){ window.tr3oDestaque($("vEntrega")); window.tr3oDestaque($("total")); }

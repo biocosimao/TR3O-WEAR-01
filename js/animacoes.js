@@ -190,16 +190,28 @@
         gsap.fromTo(el, { backgroundColor: "rgba(185,138,98,.45)", scale: 1.12 }, { backgroundColor: "rgba(185,138,98,0)", scale: 1, duration: .9, ease: "power2.out", clearProps: "backgroundColor,transform" });
     };
 
+    /* Entra a lista de bairros (pesquisa ou mudança de zona) */
+    window.tr3oLista = itens => {
+        if(reduz() || !itens || !itens.length) return;
+        gsap.fromTo(itens, { autoAlpha: 0, y: 8, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: .28, ease: "power2.out", stagger: .025, clearProps: "transform", overwrite: true });
+    };
+
+    /* A viagem adapta-se à taxa: bairro perto = viagem curta e rápida, bairro longe = viagem longa */
     window.tr3oRotaAnima = e => {
         const rota = document.getElementById("rota");
         if(!rota || reduz()) return;
         const q = s => rota.querySelector(s);
-        const cam = q(".rota-camiao"), linha = q(".rota-linha"), pin = q(".rota-pin"), onda = q(".rota-onda");
+        const pista = q(".rota-pista");
+        const cam = q(".rota-camiao"), pin = q(".rota-pin"), onda = q(".rota-onda");
         const taxa = document.getElementById("rotaTaxa");
+        const zona = document.getElementById("rotaZona");
+        const real = typeof e.real === "number" ? e.real : e.taxa;
+        const alvo = window.tr3oAlcance(typeof real === "number" ? real : null);   /* % da pista */
+        const frac = Math.max(0, Math.min(1, (alvo - 24) / 76));
         const final = e.taxa === null ? "A combinar" : (e.gratis ? "Grátis" : kz(e.taxa));
 
         if(rota._tl) rota._tl.kill();
-        gsap.set([cam, linha, pin, onda, taxa], { clearProps: "all" });
+        gsap.set([cam, pin, onda, taxa, zona], { clearProps: "all" });
         taxa.classList.toggle("gratis", !!e.gratis);
 
         const faisca = () => {
@@ -227,24 +239,28 @@
             return;
         }
 
+        const viagem = .75 + 1.05 * frac;          /* segundos */
+        const contagem = .5 + .7 * frac;
         const t0 = e.evento === "entrada" ? .25 : 0;
+        const saltos = 2 * Math.max(2, Math.round(viagem / .18));
         taxa.textContent = "…";
+
         if(e.evento === "entrada"){
             tl.fromTo(rota, { autoAlpha: 0, y: 18, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: .45, ease: "back.out(1.7)", clearProps: "transform" }, 0);
         }
-        tl.fromTo(linha, { scaleX: 0 }, { scaleX: 1, duration: .4 }, t0)
-          .fromTo(cam, { left: "0%", xPercent: 0 }, { left: "100%", xPercent: -100, duration: 1.05, ease: "power2.inOut" }, t0 + .05)
-          .to(cam, { y: -2, duration: .09, repeat: 10, yoyo: true, ease: "sine.inOut" }, t0 + .05)
-          .fromTo(pin, { y: -22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .55, ease: "bounce.out" }, t0 + .85)
-          .fromTo(onda, { scale: .6, autoAlpha: .9 }, { scale: 2.6, autoAlpha: 0, duration: .8 }, t0 + 1)
-          .fromTo(taxa, { scale: .6 }, { scale: 1, duration: .6, ease: "back.out(2.4)", clearProps: "transform" }, t0 + 1);
+        tl.fromTo(pista, { "--alcance": "0%" }, { "--alcance": alvo + "%", duration: viagem, ease: "power2.inOut" }, t0)
+          .to(cam, { y: -2, duration: .09, repeat: saltos - 1, yoyo: true, ease: "sine.inOut" }, t0)
+          .fromTo(pin, { y: -22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .55, ease: "bounce.out" }, t0 + viagem - .2)
+          .fromTo(onda, { scale: .6, autoAlpha: .9 }, { scale: 2.6, autoAlpha: 0, duration: .8 }, t0 + viagem)
+          .fromTo(zona, { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: .4, clearProps: "transform" }, t0 + viagem)
+          .fromTo(taxa, { scale: .6 }, { scale: 1, duration: .6, ease: "back.out(2.4)", clearProps: "transform" }, t0 + viagem);
 
         if(e.taxa !== null && e.taxa > 0){
             const o = { v: 0 };
-            tl.to(o, { v: e.taxa, duration: .7, ease: "power1.out", onUpdate(){ taxa.textContent = kz(o.v); }, onComplete(){ taxa.textContent = final; } }, t0 + 1);
+            tl.to(o, { v: e.taxa, duration: contagem, ease: "power1.out", onUpdate(){ taxa.textContent = kz(o.v); }, onComplete(){ taxa.textContent = final; } }, t0 + viagem);
         }else{
-            tl.add(() => { taxa.textContent = final; }, t0 + 1);
-            if(e.gratis) tl.add(faisca, t0 + 1.1);
+            tl.add(() => { taxa.textContent = final; }, t0 + viagem);
+            if(e.gratis) tl.add(faisca, t0 + viagem + .1);
         }
     };
 

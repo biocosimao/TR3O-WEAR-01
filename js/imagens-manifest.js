@@ -1,2 +1,2 @@
 /* Gerado por ferramentas/otimizar_imagens.py — lista das fotos otimizadas. */
-window.IMG_OPT = window.IMG_OPT || {};
+window.IMG_OPT = {"branca": [315], "camisa-branca-logo": [480, 900], "camisa-branca-maos": [480, 900], "camisa-preta-cobre": [480, 900], "casaco-duo": [480, 900, 1400], "casaco-logo-rosa-frente": [480, 900, 1200], "casaco-rosa-grupo": [480, 900, 1240], "casaco-rosa-homem": [480, 900, 1400], "casaco-rosa-mulher": [480, 900, 1400], "castanha": [315], "fato-capuz": [480, 774], "fato-colagem": [480, 720], "fato-frente": [480, 900, 1400], "menino-branca": [480, 495], "menino-preta": [480, 495], "modelo": [480, 900], "outline": [480, 900], "preta": [315], "rack-costas": [480, 900], "rack-rosa": [480, 900], "rosa": [315]};

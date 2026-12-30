@@ -93,15 +93,147 @@ if(waFloat && typeof WHATSAPP_NUMBER !== "undefined"){
     waFloat.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent("Olá! Quero saber mais sobre a TR3Ø WEAR.");
 }
 
-/* ---------- Casacos (vêm do config.js) ---------- */
-(function(){
-    const lista = $("listaCasacos");
+/* ---------- Bairros: zonas, alcance da rota e seletor com pesquisa ---------- */
+const ZONAS = [
+    { nome: "Perto", ate: 1000 },
+    { nome: "Média distância", ate: 1800 },
+    { nome: "Longe", ate: 3000 },
+    { nome: "Muito longe", ate: Infinity }
+];
+
+function zonaIndice(taxa){
+    for(let i = 0; i < ZONAS.length; i++){ if(taxa <= ZONAS[i].ate) return i; }
+    return ZONAS.length - 1;
+}
+
+window.tr3oZonaNome = taxa => (typeof taxa === "number" ? ZONAS[zonaIndice(taxa)].nome : "");
+
+/* Quanto da pista o camião percorre: a taxa mais baixa = viagem curta, a mais alta = pista toda */
+window.tr3oAlcance = function(taxa){
+    if(typeof taxa !== "number" || typeof BAIRROS === "undefined") return 100;
+    const t = BAIRROS.map(b => b.taxa);
+    const mn = Math.min.apply(null, t);
+    const mx = Math.max.apply(null, t);
+    const f = mx === mn ? 1 : Math.max(0, Math.min(1, (taxa - mn) / (mx - mn)));
+    return Math.round((24 + 76 * f) * 10) / 10;
+};
+
+window.tr3oMontaBairros = function(container, opcoes){
+    opcoes = opcoes || {};
+    const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const novo = (tag, classe, texto) => {
+        const e = document.createElement(tag);
+        if(classe) e.className = classe;
+        if(texto) e.textContent = texto;
+        return e;
+    };
+
+    container.textContent = "";
+    container.classList.add("picker");
+
+    const busca = novo("input", "busca-bairro");
+    busca.type = "search";
+    busca.placeholder = "Procura o teu bairro…";
+    busca.autocomplete = "off";
+    busca.maxLength = 40;
+    busca.setAttribute("aria-label", "Procurar bairro");
+
+    const abas = novo("div", "zonas");
+    abas.setAttribute("role", "group");
+    abas.setAttribute("aria-label", "Zonas de entrega");
+    const grupo = novo("div", "zona-chips");
+    const vazio = novo("p", "sem-bairro", "Nenhum bairro com esse nome. Tenta outra palavra.");
+    vazio.hidden = true;
+
+    const ordenados = BAIRROS.slice().sort((x, y) => x.taxa - y.taxa || x.nome.localeCompare(y.nome, "pt"));
+    let ativa = 0;
+
+    const botoes = ZONAS.map((z, i) => {
+        const taxas = BAIRROS.filter(b => zonaIndice(b.taxa) === i).map(b => b.taxa);
+        const b = novo("button", "zona-aba");
+        b.type = "button";
+        b.dataset.zona = i;
+        b.appendChild(novo("span", "", z.nome));
+        if(taxas.length){
+            const mn = Math.min.apply(null, taxas), mx = Math.max.apply(null, taxas);
+            b.appendChild(novo("small", "", mn === mx ? kz(mn) : kz(mn) + " – " + kz(mx)));
+        }else{
+            b.hidden = true;
+        }
+        abas.appendChild(b);
+        return b;
+    });
+
+    const cria = (valor, nome, sub, zona) => {
+        const c = novo("button", "chip");
+        c.type = "button";
+        c.dataset.valor = valor;
+        if(zona !== undefined) c.dataset.zona = zona;
+        c.dataset.busca = norm(nome);
+        c.setAttribute("aria-pressed", "false");
+        c.appendChild(novo("span", "", nome));
+        c.appendChild(novo("small", "", sub));
+        return c;
+    };
+
+    const chips = ordenados.map(b => cria(b.nome, b.nome, kz(b.taxa), zonaIndice(b.taxa)));
+    chips.forEach(c => grupo.appendChild(c));
+
+    function mostra(anima){
+        const q = norm(busca.value.trim());
+        abas.classList.toggle("em-busca", !!q);
+        botoes.forEach((b, i) => b.setAttribute("aria-pressed", String(!q && i === ativa)));
+        const vis = [];
+        chips.forEach(c => {
+            const ok = q ? c.dataset.busca.indexOf(q) !== -1 : Number(c.dataset.zona) === ativa;
+            c.hidden = !ok;
+            if(ok) vis.push(c);
+        });
+        vazio.hidden = vis.length > 0 || !q;
+        if(anima && window.tr3oLista) window.tr3oLista(vis);
+    }
+
+    botoes.forEach((b, i) => b.addEventListener("click", () => { busca.value = ""; ativa = i; mostra(true); }));
+    busca.addEventListener("input", () => mostra(true));
+    busca.addEventListener("keydown", e => {
+        if(e.key !== "Enter") return;
+        e.preventDefault();
+        const p = chips.find(c => !c.hidden);
+        if(p) p.click();
+    });
+    container.addEventListener("click", e => {
+        const c = e.target.closest(".chip");
+        if(c && c.dataset.zona !== undefined) ativa = Number(c.dataset.zona);
+    });
+
+    container.append(busca, abas, grupo, vazio);
+
+    if(opcoes.outro){
+        const extra = novo("div", "zona-outro");
+        extra.appendChild(novo("span", "", "Não encontras o teu bairro?"));
+        extra.appendChild(cria(opcoes.outro.valor, opcoes.outro.nome, opcoes.outro.sub));
+        container.appendChild(extra);
+    }
+
+    /* abre a zona do bairro escolhido (por exemplo vindo do link ?b=) */
+    container.tr3oSelecionar = nome => {
+        const c = chips.find(x => x.dataset.valor === nome);
+        if(c && !busca.value){ ativa = Number(c.dataset.zona); mostra(false); }
+    };
+
+    mostra(false);
+    return container;
+};
+
+/* ---------- Produtos de lista (casacos e fatos, vêm do config.js) ---------- */
+function montaProdutos(listaId, breveId, origem, rotulo, ancora){
+    const lista = $(listaId);
     if(!lista) return;
-    const itens = (typeof CASACOS !== "undefined" ? CASACOS : []).filter(c => c && c.nome);
+    const itens = (origem || []).filter(c => c && c.nome);
 
     if(!itens.length){
         lista.hidden = true;
-        $("casacosBreve").hidden = false;
+        $(breveId).hidden = false;
         return;
     }
 
@@ -122,6 +254,7 @@ if(waFloat && typeof WHATSAPP_NUMBER !== "undefined"){
         img.loading = i === 0 ? "eager" : "lazy";
         img.decoding = "async";
         img.addEventListener("error", aoFalhar);
+        img.addEventListener("load", () => { if(img.naturalWidth / img.naturalHeight < 0.65) img.classList.add("alta"); });
         const larguras = !direto && otimizadas[v];
         if(!larguras || !larguras.length) return img;
 
@@ -140,6 +273,7 @@ if(waFloat && typeof WHATSAPP_NUMBER !== "undefined"){
     itens.forEach(c => {
         const card = el("div", "card");
         const im = el("div", "im");
+        if(c.formato === "retrato") im.classList.add("retrato");
         if(c.selo) im.appendChild(el("span", "selo" + (/novo/i.test(c.selo) ? " novo" : ""), c.selo));
 
         const fotos = (c.imagens || (c.imagem ? [c.imagem] : []));
@@ -197,33 +331,23 @@ if(waFloat && typeof WHATSAPP_NUMBER !== "undefined"){
 
     const nav = $("nav");
     if(nav){
-        const link = el("a", "", "Casacos");
-        link.href = "#casacos";
+        const link = el("a", "", rotulo);
+        link.href = ancora;
         nav.insertBefore(link, nav.querySelector('a[href="#galeria"]'));
     }
-})();
+}
+
+montaProdutos("listaCasacos", "casacosBreve", typeof CASACOS !== "undefined" ? CASACOS : [], "Casacos", "#casacos");
+montaProdutos("listaFatos", "fatosBreve", typeof FATOS !== "undefined" ? FATOS : [], "Fato", "#fatos");
 
 /* ---------- Entrega por bairro na página principal (com a animação da rota) ---------- */
 (function(){
     const chips = $("bairroChips");
     if(!chips || $("orderForm") || typeof BAIRROS === "undefined") return;
 
+    window.tr3oMontaBairros(chips);
     const cta = $("rotaCta");
     let atual = "";
-
-    BAIRROS.forEach(b => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip";
-        btn.dataset.valor = b.nome;
-        btn.setAttribute("aria-pressed", "false");
-        const t = document.createElement("span");
-        const s = document.createElement("small");
-        t.textContent = b.nome;
-        s.textContent = kz(b.taxa);
-        btn.append(t, s);
-        chips.appendChild(btn);
-    });
 
     chips.addEventListener("click", e => {
         const btn = e.target.closest(".chip");
@@ -237,8 +361,10 @@ if(waFloat && typeof WHATSAPP_NUMBER !== "undefined"){
         $("blocoBairro").classList.add("escolhido");
         rota.hidden = false;
         $("rotaPara").textContent = b.nome;
+        $("rotaZona").textContent = window.tr3oZonaNome(b.taxa);
         $("rotaTaxa").textContent = kz(b.taxa);
         $("rotaTaxa").classList.remove("gratis");
+        rota.querySelector(".rota-pista").style.setProperty("--alcance", window.tr3oAlcance(b.taxa) + "%");
         cta.hidden = false;
         cta.href = "encomendar.html?b=" + encodeURIComponent(b.nome);
 
